@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/CodeDIf/inheritance-lens#readme
+    about: Read the Inheritance Lens README first.
+  - name: Getting Help
+    url: https://plugins.jetbrains.com/docs/intellij/getting-help.html
+    about: Use JetBrains IDE support resources for IDE-level problems.

@@ -1,0 +1,40 @@
+<idea-plugin>
+    <id>com.codedif.inheritancelens</id>
+    <name>Inheritance Lens</name>
+    <vendor>Code D'If, LLC</vendor>
+    <description><![CDATA[
+        <p><b>Inheritance Lens</b> makes inherited Java methods and fields visible from the class you are editing.</p>
+        <p>Use it when you want to understand a child class without jumping back and forth through its parent classes and interfaces.</p>
+        <ul>
+            <li>Shows inherited Java methods and fields as muted, non-editable editor hints.</li>
+            <li>Starts with compact summaries such as <code>[+] Inherited: 3 methods · 1 field</code> to reduce clutter.</li>
+            <li>Lets you choose Ghost rows, summary-only, or Hybrid display mode.</li>
+            <li>Offers ghost row styles for signature-only rows, muted source labels, or emphasized accent rows.</li>
+            <li>Clicking a summary expands or collapses inherited rows for that class.</li>
+            <li>Clicking an inherited ghost row navigates to the original parent declaration.</li>
+            <li>Includes controls for inherited text size, opacity, color, and collapse behavior.</li>
+        </ul>
+    ]]></description>
+    <change-notes><![CDATA[
+        <ul>
+            <li>Initial Java-first release.</li>
+            <li>Shows inherited methods and fields as compact summaries, ghost rows, or both.</li>
+            <li>Starts in collapsed Hybrid mode by default to reduce editor clutter.</li>
+            <li>Adds settings for display mode, ghost row style, ancestry depth, member types, row limit, text size, opacity, color, collapse behavior, and exclusions.</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+
+    <resource-bundle>messages.InheritanceLensBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.codedif.inheritancelens.InheritanceLensProjectActivity"/>
+        <applicationConfigurable
+                instance="com.codedif.inheritancelens.settings.InheritanceLensConfigurable"
+                id="inheritance.lens.settings"
+                groupId="tools"
+                displayName="Inheritance Lens"/>
+    </extensions>
+</idea-plugin>
