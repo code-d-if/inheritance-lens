@@ -1,5 +1,11 @@
 # Inheritance Lens Changelog
 
+## [0.1.3] - 2026-05-21
+
+### Fixed
+
+- Deferred inherited-member editor refreshes and Code Vision collection while IntelliJ IDEA indexes are unavailable, preventing `IndexNotReadyException` crashes when toggling summary rows during dumb mode.
+
 ## [0.1.2] - 2026-05-20
 
 ### Fixed

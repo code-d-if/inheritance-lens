@@ -20,6 +20,7 @@ import com.intellij.openapi.editor.event.EditorMouseMotionListener
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.FileEditorManagerListener
 import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.JavaRecursiveElementWalkingVisitor
@@ -115,6 +116,7 @@ class InheritanceLensEditorService(private val project: Project) : Disposable {
     private val installedEditors = WeakHashMap<Editor, Boolean>()
     private val inlaysByEditor = WeakHashMap<Editor, MutableList<Inlay<*>>>()
     private val pendingRefreshRequestsByEditor = WeakHashMap<Editor, Runnable>()
+    private val smartRefreshScheduledByEditor = WeakHashMap<Editor, Boolean>()
     private val toggledClassKeysByEditor = WeakHashMap<Editor, MutableSet<String>>()
     private val refreshAlarm = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
 
@@ -150,7 +152,7 @@ class InheritanceLensEditorService(private val project: Project) : Disposable {
         if (!toggled.add(key)) {
             toggled.remove(key)
         }
-        refreshEditor(editor)
+        scheduleRefresh(editor, 0)
     }
 
     fun refreshOpenEditors() {
@@ -171,6 +173,7 @@ class InheritanceLensEditorService(private val project: Project) : Disposable {
         }
         inlaysByEditor.clear()
         pendingRefreshRequestsByEditor.clear()
+        smartRefreshScheduledByEditor.clear()
         toggledClassKeysByEditor.clear()
         installedEditors.clear()
     }
@@ -248,12 +251,32 @@ class InheritanceLensEditorService(private val project: Project) : Disposable {
         val documentManager = PsiDocumentManager.getInstance(project)
         documentManager.performForCommittedDocument(editor.document) {
             if (!project.isDisposed && !editor.isDisposed) {
-                refreshEditor(editor)
+                if (DumbService.isDumb(project)) {
+                    scheduleRefreshWhenSmart(editor)
+                } else {
+                    refreshEditor(editor)
+                }
+            }
+        }
+    }
+
+    private fun scheduleRefreshWhenSmart(editor: Editor) {
+        if (smartRefreshScheduledByEditor.put(editor, true) == true) return
+
+        DumbService.getInstance(project).runWhenSmart {
+            smartRefreshScheduledByEditor.remove(editor)
+            if (!project.isDisposed && !editor.isDisposed) {
+                scheduleRefresh(editor, 0)
             }
         }
     }
 
     private fun refreshEditor(editor: Editor) {
+        if (DumbService.isDumb(project)) {
+            scheduleRefreshWhenSmart(editor)
+            return
+        }
+
         val scrollState = EditorScrollState.capture(editor)
         try {
             clearEditor(editor)
