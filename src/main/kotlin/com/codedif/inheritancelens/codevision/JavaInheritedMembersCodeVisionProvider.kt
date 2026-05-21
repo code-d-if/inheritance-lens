@@ -10,6 +10,7 @@ import com.intellij.codeInsight.hints.codeVision.CodeVisionProviderBase
 import com.intellij.lang.java.JavaLanguage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.project.DumbService
 import com.intellij.psi.PsiAnonymousClass
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiElement
@@ -28,6 +29,7 @@ class JavaInheritedMembersCodeVisionProvider : CodeVisionProviderBase() {
         val psiClass = element as? PsiClass ?: return null
         val settings = InheritanceLensSettings.getInstance().state
         if (settings.displayMode == DisplayMode.GHOST_ROWS) return null
+        if (DumbService.isDumb(file.project)) return null
 
         val report = JavaInheritedMemberCollector.collect(psiClass, settings)
         if (report.isEmpty) return null
