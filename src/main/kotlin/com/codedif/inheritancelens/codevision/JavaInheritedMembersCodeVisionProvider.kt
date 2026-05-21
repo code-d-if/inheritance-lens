@@ -1,6 +1,7 @@
 package com.codedif.inheritancelens.codevision
 
 import com.codedif.inheritancelens.editor.InheritanceLensEditorService
+import com.codedif.inheritancelens.model.InheritedMemberReport
 import com.codedif.inheritancelens.model.JavaInheritedMemberCollector
 import com.codedif.inheritancelens.settings.DisplayMode
 import com.codedif.inheritancelens.settings.InheritanceLensSettings
@@ -31,7 +32,7 @@ class JavaInheritedMembersCodeVisionProvider : CodeVisionProviderBase() {
         val report = JavaInheritedMemberCollector.collect(psiClass, settings)
         if (report.isEmpty) return null
 
-        return formatInheritedMembersHint(report.methodCount, report.fieldCount)
+        return formatInheritedMembersHint(report)
     }
 
     override fun handleClick(editor: Editor, element: PsiElement, event: MouseEvent?) {
@@ -55,10 +56,25 @@ class JavaInheritedMembersCodeVisionProvider : CodeVisionProviderBase() {
     }
 }
 
-internal fun formatInheritedMembersHint(methodCount: Int, fieldCount: Int): String =
+internal fun formatInheritedMembersHint(report: InheritedMemberReport): String =
+    formatInheritedMembersHint(
+        methodCount = report.instanceMethodCount,
+        fieldCount = report.instanceFieldCount,
+        staticMethodCount = report.staticMethodCount,
+        staticFieldCount = report.staticFieldCount
+    )
+
+internal fun formatInheritedMembersHint(
+    methodCount: Int,
+    fieldCount: Int,
+    staticMethodCount: Int = 0,
+    staticFieldCount: Int = 0
+): String =
     buildList {
         if (methodCount > 0) add("$methodCount ${"method".pluralize(methodCount)}")
         if (fieldCount > 0) add("$fieldCount ${"field".pluralize(fieldCount)}")
+        if (staticMethodCount > 0) add("$staticMethodCount static ${"method".pluralize(staticMethodCount)}")
+        if (staticFieldCount > 0) add("$staticFieldCount static ${"field".pluralize(staticFieldCount)}")
     }.joinToString(" · ", prefix = "Inherited: ")
 
 private fun String.pluralize(count: Int): String =

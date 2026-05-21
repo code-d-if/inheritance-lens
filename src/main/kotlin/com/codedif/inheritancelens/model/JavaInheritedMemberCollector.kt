@@ -8,7 +8,6 @@ import com.intellij.psi.PsiField
 import com.intellij.psi.PsiMember
 import com.intellij.psi.PsiMethod
 import com.intellij.psi.PsiModifier
-import com.intellij.psi.PsiSubstitutor
 
 object JavaInheritedMemberCollector {
     fun collect(psiClass: PsiClass, settings: InheritanceLensSettings.State): InheritedMemberReport {
@@ -31,12 +30,9 @@ object JavaInheritedMemberCollector {
                 for (field in superClass.fields) {
                     val name = field.name ?: continue
                     val visibility = field.inheritedVisibility(childPackageName) ?: continue
-                    if (field.hasModifierProperty(PsiModifier.STATIC)) {
-                        seenFields.add(name)
-                        continue
-                    }
-                    if (seenFields.add(name)) {
-                        members += field.toInheritedMember(superClass, visibility)
+                    val isStatic = field.hasModifierProperty(PsiModifier.STATIC)
+                    if (seenFields.add(name) && settings.shouldShowStaticState(isStatic)) {
+                        members += field.toInheritedMember(superClass, visibility, isStatic)
                     }
                 }
             }
@@ -44,13 +40,15 @@ object JavaInheritedMemberCollector {
             if (settings.showMethods) {
                 for (method in superClass.methods) {
                     val key = method.lookupKey()
-                    if (method.isConstructor || method.hasModifierProperty(PsiModifier.STATIC)) {
+                    if (method.isConstructor) {
                         seenMethods.add(key)
                         continue
                     }
                     val visibility = method.inheritedVisibility(childPackageName) ?: continue
-                    if (seenMethods.add(key)) {
-                        members += method.toInheritedMember(superClass, visibility)
+                    val isStatic = method.hasModifierProperty(PsiModifier.STATIC)
+                    if (isStatic && superClass.isInterface) continue
+                    if (seenMethods.add(key) && settings.shouldShowStaticState(isStatic)) {
+                        members += method.toInheritedMember(superClass, visibility, isStatic)
                     }
                 }
             }
@@ -59,6 +57,7 @@ object JavaInheritedMemberCollector {
         return InheritedMemberReport(
             members.sortedWith(
                 compareBy<InheritedMember> { it.kind.ordinal }
+                    .thenBy { it.isStatic }
                     .thenBy { it.visibility.rank }
                     .thenBy { it.sourceClassQualifiedName ?: it.sourceClassName }
                     .thenBy { it.name }
@@ -85,19 +84,42 @@ object JavaInheritedMemberCollector {
         return result
     }
 
-    private fun PsiField.toInheritedMember(sourceClass: PsiClass, visibility: MemberVisibility): InheritedMember =
+    private fun InheritanceLensSettings.State.shouldShowStaticState(isStatic: Boolean): Boolean =
+        if (isStatic) showStaticMembers else showInstanceMembers
+
+    private fun PsiField.toInheritedMember(
+        sourceClass: PsiClass,
+        visibility: MemberVisibility,
+        isStatic: Boolean
+    ): InheritedMember =
         InheritedMember(
             kind = InheritedMemberKind.FIELD,
             name = name ?: "<unnamed>",
             lookupKey = name ?: "<unnamed>",
-            renderedSignature = "${visibility.renderPrefix()}${type.presentableText} ${name};",
+            renderedSignature = "${renderFieldModifiers(visibility)}${type.presentableText} ${name};",
             sourceClassName = sourceClass.presentableName(),
             sourceClassQualifiedName = sourceClass.qualifiedName,
             visibility = visibility,
+            isStatic = isStatic,
             member = this
         )
 
-    private fun PsiMethod.toInheritedMember(sourceClass: PsiClass, visibility: MemberVisibility): InheritedMember =
+    private fun PsiField.renderFieldModifiers(visibility: MemberVisibility): String {
+        val modifiers = mutableListOf<String>()
+        visibility.keywordOrNull()?.let { modifiers += it }
+        if (hasModifierProperty(PsiModifier.STATIC)) modifiers += PsiModifier.STATIC
+        if (hasModifierProperty(PsiModifier.FINAL)) modifiers += PsiModifier.FINAL
+        if (hasModifierProperty(PsiModifier.TRANSIENT)) modifiers += PsiModifier.TRANSIENT
+        if (hasModifierProperty(PsiModifier.VOLATILE)) modifiers += PsiModifier.VOLATILE
+
+        return modifiers.joinToString(" ").let { if (it.isEmpty()) "" else "$it " }
+    }
+
+    private fun PsiMethod.toInheritedMember(
+        sourceClass: PsiClass,
+        visibility: MemberVisibility,
+        isStatic: Boolean
+    ): InheritedMember =
         InheritedMember(
             kind = InheritedMemberKind.METHOD,
             name = name,
@@ -106,12 +128,14 @@ object JavaInheritedMemberCollector {
             sourceClassName = sourceClass.presentableName(),
             sourceClassQualifiedName = sourceClass.qualifiedName,
             visibility = visibility,
+            isStatic = isStatic,
             member = this
         )
 
     private fun PsiMethod.renderMethodSignature(visibility: MemberVisibility): String {
         val modifiers = mutableListOf<String>()
         visibility.keywordOrNull()?.let { modifiers += it }
+        if (hasModifierProperty(PsiModifier.STATIC)) modifiers += PsiModifier.STATIC
         if (hasModifierProperty(PsiModifier.ABSTRACT)) modifiers += PsiModifier.ABSTRACT
         if (hasModifierProperty(PsiModifier.DEFAULT)) modifiers += PsiModifier.DEFAULT
         if (hasModifierProperty(PsiModifier.FINAL)) modifiers += PsiModifier.FINAL
@@ -123,9 +147,6 @@ object JavaInheritedMemberCollector {
         }
         return "$modifierPrefix$returnTypeText $name($parameterText);"
     }
-
-    private fun MemberVisibility.renderPrefix(): String =
-        keywordOrNull()?.let { "$it " } ?: ""
 
     private fun MemberVisibility.keywordOrNull(): String? =
         when (this) {

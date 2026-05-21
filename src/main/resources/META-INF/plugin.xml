@@ -17,10 +17,13 @@
     ]]></description>
     <change-notes><![CDATA[
         <ul>
-            <li>Initial Java-first release.</li>
-            <li>Shows inherited methods and fields as compact summaries, ghost rows, or both.</li>
-            <li>Starts in collapsed Hybrid mode by default to reduce editor clutter.</li>
-            <li>Adds settings for display mode, ghost row style, ancestry depth, member types, row limit, text size, opacity, color, collapse behavior, and exclusions.</li>
+            <li>Fixes inherited-member summary placement for nested classes and records.</li>
+            <li>Skips anonymous classes and type parameters in editor inlays to match Code Vision behavior.</li>
+            <li>Excludes Java language root types by default: Object, Record, Enum, and Annotation.</li>
+            <li>Prevents editor viewport jumps while typing by debouncing inherited-inlay refreshes and preserving scroll position during inlay rebuilds.</li>
+            <li>Keeps expanded ghost rows inside their own class or record body when PSI exposes synthetic members with null or generated ranges.</li>
+            <li>Migrates the old Object-only default exclusion while preserving custom exclusion lists.</li>
+            <li>Lowers the supported IntelliJ IDEA baseline to 2024.2.</li>
         </ul>
     ]]></change-notes>
 
