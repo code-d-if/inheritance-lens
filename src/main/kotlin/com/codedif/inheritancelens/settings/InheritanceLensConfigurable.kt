@@ -28,6 +28,8 @@ class InheritanceLensConfigurable : SearchableConfigurable {
     private var displayMode = JComboBox(DisplayMode.entries.toTypedArray())
     private var showMethods = JCheckBox("Show inherited methods")
     private var showFields = JCheckBox("Show inherited fields")
+    private var showInstanceMembers = JCheckBox("Show instance members")
+    private var showStaticMembers = JCheckBox("Show static members")
     private var inheritanceDepth = JComboBox(InheritanceDepth.entries.toTypedArray())
     private var ghostRowStyle = JComboBox(GhostRowStyle.entries.toTypedArray())
     private var maxRows = JSpinner(SpinnerNumberModel(40, 1, 500, 1))
@@ -99,6 +101,18 @@ class InheritanceLensConfigurable : SearchableConfigurable {
             anchor = GridBagConstraints.WEST
             insets.set(4, 0, 4, 0)
         })
+        root.add(showInstanceMembers, GridBagConstraints().apply {
+            gridx = 1
+            gridy = row++
+            anchor = GridBagConstraints.WEST
+            insets.set(4, 0, 4, 0)
+        })
+        root.add(showStaticMembers, GridBagConstraints().apply {
+            gridx = 1
+            gridy = row++
+            anchor = GridBagConstraints.WEST
+            insets.set(4, 0, 4, 0)
+        })
         root.add(JPanel(), GridBagConstraints().apply {
             gridx = 0
             gridy = row
@@ -137,6 +151,8 @@ class InheritanceLensConfigurable : SearchableConfigurable {
         return displayMode.selectedItem != state.displayMode ||
             showMethods.isSelected != state.showMethods ||
             showFields.isSelected != state.showFields ||
+            showInstanceMembers.isSelected != state.showInstanceMembers ||
+            showStaticMembers.isSelected != state.showStaticMembers ||
             inheritanceDepth.selectedItem != state.inheritanceDepth ||
             ghostRowStyle.selectedItem != state.ghostRowStyle ||
             (maxRows.value as Int) != state.maxRowsPerClass ||
@@ -154,6 +170,8 @@ class InheritanceLensConfigurable : SearchableConfigurable {
             state.displayMode = nextDisplayMode
             state.showMethods = showMethods.isSelected
             state.showFields = showFields.isSelected
+            state.showInstanceMembers = showInstanceMembers.isSelected
+            state.showStaticMembers = showStaticMembers.isSelected
             state.inheritanceDepth = inheritanceDepth.selectedItem as InheritanceDepth
             state.ghostRowStyle = ghostRowStyle.selectedItem as GhostRowStyle
             state.maxRowsPerClass = maxRows.value as Int
@@ -172,6 +190,8 @@ class InheritanceLensConfigurable : SearchableConfigurable {
         displayMode.selectedItem = state.displayMode
         showMethods.isSelected = state.showMethods
         showFields.isSelected = state.showFields
+        showInstanceMembers.isSelected = state.showInstanceMembers
+        showStaticMembers.isSelected = state.showStaticMembers
         inheritanceDepth.selectedItem = state.inheritanceDepth
         ghostRowStyle.selectedItem = state.ghostRowStyle
         maxRows.value = state.maxRowsPerClass

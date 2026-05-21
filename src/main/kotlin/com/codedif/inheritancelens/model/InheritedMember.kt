@@ -21,13 +21,18 @@ data class InheritedMember(
     val sourceClassName: String,
     val sourceClassQualifiedName: String?,
     val visibility: MemberVisibility,
+    val isStatic: Boolean,
     val member: PsiMember
 )
 
 data class InheritedMemberReport(
     val members: List<InheritedMember>
 ) {
-    val methodCount: Int = members.count { it.kind == InheritedMemberKind.METHOD }
-    val fieldCount: Int = members.count { it.kind == InheritedMemberKind.FIELD }
+    val instanceMethodCount: Int = members.count { it.kind == InheritedMemberKind.METHOD && !it.isStatic }
+    val instanceFieldCount: Int = members.count { it.kind == InheritedMemberKind.FIELD && !it.isStatic }
+    val staticMethodCount: Int = members.count { it.kind == InheritedMemberKind.METHOD && it.isStatic }
+    val staticFieldCount: Int = members.count { it.kind == InheritedMemberKind.FIELD && it.isStatic }
+    val methodCount: Int = instanceMethodCount + staticMethodCount
+    val fieldCount: Int = instanceFieldCount + staticFieldCount
     val isEmpty: Boolean = members.isEmpty()
 }

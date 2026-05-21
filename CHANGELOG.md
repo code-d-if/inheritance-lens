@@ -1,6 +1,21 @@
 # Inheritance Lens Changelog
 
-## [0.1.0] - 2026-05-17
+## [0.1.2] - 2026-05-20
+
+### Fixed
+
+- Anchored inherited-member summary rows to the declaration line for nested classes and records.
+- Matched editor inlay filtering with Code Vision by skipping anonymous classes and type parameters.
+- Excluded Java language root types by default to reduce noisy inherited rows from `Object`, `Record`, `Enum`, and `Annotation`.
+- Prevented editor viewport jumps while typing by debouncing inherited-inlay refreshes and preserving scroll position during inlay rebuilds.
+- Kept expanded ghost rows inside their own class or record body when PSI exposes synthetic members with null or generated ranges.
+
+### Changed
+
+- Migrates the old default `java.lang.Object` exclusion setting to the expanded default list while preserving custom exclusion lists.
+- Lowers the supported IntelliJ IDEA baseline to 2024.2 and verifies compatibility from that baseline forward.
+
+## [0.1.1] - 2026-05-18
 
 ### Added
 

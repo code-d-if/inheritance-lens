@@ -4,7 +4,7 @@ This is the shortest path to a first JetBrains Marketplace release.
 
 ## Before Publishing
 
-- Confirm the plugin is installed locally from `build/distributions/Inheritance Lens-0.1.0.zip`.
+- Confirm the plugin is installed locally from `build/distributions/Inheritance Lens-0.1.2.zip`.
 - Confirm the Marketplace screenshots in `docs/images/` are current.
 - Optional: add a plugin icon at `src/main/resources/META-INF/pluginIcon.svg`. A matching dark icon can go at `src/main/resources/META-INF/pluginIcon_dark.svg`.
 - Review the Marketplace description in `src/main/resources/META-INF/plugin.xml`.
@@ -24,7 +24,7 @@ For the release artifact, run:
 The ZIP to upload is:
 
 ```text
-build/distributions/Inheritance Lens-0.1.0.zip
+build/distributions/Inheritance Lens-0.1.2.zip
 ```
 
 If `buildSearchableOptions` fails locally because another IntelliJ IDEA instance is open, close that IDE and rerun the command. For local testing only, you can skip searchable options:
@@ -38,7 +38,7 @@ If `buildSearchableOptions` fails locally because another IntelliJ IDEA instance
 Use the Marketplace web UI for the first release:
 
 1. Open JetBrains Marketplace and choose to upload a new plugin.
-2. Upload `build/distributions/Inheritance Lens-0.1.0.zip`.
+2. Upload `build/distributions/Inheritance Lens-0.1.2.zip`.
 3. Set the vendor to `Code D'If, LLC`.
 4. Add the screenshots from `docs/images/`.
 5. Use the plugin description from `plugin.xml`.

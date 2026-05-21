@@ -85,7 +85,7 @@ To test the installable ZIP manually in a normal IDE:
 ./gradlew buildPlugin
 ```
 
-Install `build/distributions/Inheritance Lens-0.1.0.zip` from `Settings | Plugins | Install Plugin from Disk...`.
+Install `build/distributions/Inheritance Lens-0.1.2.zip` from `Settings | Plugins | Install Plugin from Disk...`.
 
 ## Build
 
